@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">سجل حضور</string>
+    <string name="nav_dashboard">الرئيسية</string>
+    <string name="nav_groups">الكروبات</string>
+    <string name="nav_attendance">الحضور</string>
+    <string name="nav_reports">التقارير</string>
+    <string name="nav_settings">الإعدادات</string>
+    <string name="status_present">حاضر</string>
+    <string name="status_absent">غائب</string>
+    <string name="status_excused">مجاز</string>
+    <string name="status_unrecorded">غير مسجل</string>
+    <string name="saved_indicator">تم الحفظ</string>
+    <string name="developer_credit">Yassin Taha</string>
+</resources>

@@ -1,0 +1,260 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidInstitution(data, userId) {
+      return data.teacherId is string && data.teacherId == userId &&
+             data.universityName is string && data.universityName.size() >= 1 && data.universityName.size() <= 150 &&
+             data.collegeName is string && data.collegeName.size() >= 1 && data.collegeName.size() <= 150 &&
+             data.departmentName is string && data.departmentName.size() >= 1 && data.departmentName.size() <= 150 &&
+             (!('logoBase64' in data) || (data.logoBase64 is string && data.logoBase64.size() <= 200000)) &&
+             data.clientUpdatedAt is int && data.clientUpdatedAt >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidClassGroup(data, userId) {
+      return data.teacherId is string && data.teacherId == userId &&
+             data.institutionId is string && data.institutionId.size() >= 1 && data.institutionId.size() <= 128 &&
+             data.universityName is string && data.universityName.size() >= 1 && data.universityName.size() <= 150 &&
+             data.collegeName is string && data.collegeName.size() >= 1 && data.collegeName.size() <= 150 &&
+             data.departmentName is string && data.departmentName.size() >= 1 && data.departmentName.size() <= 150 &&
+             data.groupName is string && data.groupName.size() >= 1 && data.groupName.size() <= 150 &&
+             data.studyType is string && data.studyType in ['صباحي', 'مسائي'] &&
+             data.stage is int && data.stage >= 1 && data.stage <= 6 &&
+             (!('section' in data) || (data.section is string && data.section.size() <= 20)) &&
+             data.subjectName is string && data.subjectName.size() >= 1 && data.subjectName.size() <= 150 &&
+             data.teacherName is string && data.teacherName.size() >= 1 && data.teacherName.size() <= 120 &&
+             data.academicYear is string && data.academicYear.size() >= 4 && data.academicYear.size() <= 20 &&
+             data.semester is string && data.semester in ['الأول', 'الثاني', 'سنوي'] &&
+             (data.maxGrade is int || data.maxGrade is float) && data.maxGrade > 0 && data.maxGrade <= 1000 &&
+             data.plannedLectures is int && data.plannedLectures >= 0 && data.plannedLectures <= 500 &&
+             data.excusedPolicy is string && data.excusedPolicy in ['exclude', 'present', 'absent'] &&
+             data.roundingMode is string && data.roundingMode in ['two_decimals', 'half_point', 'integer'] &&
+             (data.warningThreshold is int || data.warningThreshold is float) && data.warningThreshold >= 0 && data.warningThreshold <= 100 &&
+             data.pinned is bool &&
+             data.archived is bool &&
+             data.clientUpdatedAt is int && data.clientUpdatedAt >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStudent(data, userId) {
+      return data.teacherId is string && data.teacherId == userId &&
+             data.classId is string && data.classId.size() >= 1 && data.classId.size() <= 128 &&
+             data.sequenceNumber is int && data.sequenceNumber >= 1 && data.sequenceNumber <= 10000 &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 160 &&
+             (!('studentNumber' in data) || (data.studentNumber is string && data.studentNumber.size() <= 40)) &&
+             data.active is bool &&
+             data.clientUpdatedAt is int && data.clientUpdatedAt >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLecture(data, userId) {
+      return data.teacherId is string && data.teacherId == userId &&
+             data.classId is string && data.classId.size() >= 1 && data.classId.size() <= 128 &&
+             data.lectureNumber is int && data.lectureNumber >= 1 && data.lectureNumber <= 1000 &&
+             data.lectureTitle is string && data.lectureTitle.size() >= 1 && data.lectureTitle.size() <= 200 &&
+             data.lectureDate is string && data.lectureDate.size() >= 4 && data.lectureDate.size() <= 30 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 500)) &&
+             data.counted is bool &&
+             data.clientUpdatedAt is int && data.clientUpdatedAt >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAttendance(data, userId) {
+      return data.teacherId is string && data.teacherId == userId &&
+             data.classId is string && data.classId.size() >= 1 && data.classId.size() <= 128 &&
+             data.lectureId is string && data.lectureId.size() >= 1 && data.lectureId.size() <= 128 &&
+             data.studentId is string && data.studentId.size() >= 1 && data.studentId.size() <= 128 &&
+             data.status is string && data.status in ['P', 'A', 'E'] &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 200)) &&
+             data.clientUpdatedAt is int && data.clientUpdatedAt >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAuditLog(data, userId) {
+      return data.teacherId is string && data.teacherId == userId &&
+             data.classId is string && data.classId.size() >= 1 && data.classId.size() <= 128 &&
+             data.lectureId is string && data.lectureId.size() >= 1 && data.lectureId.size() <= 128 &&
+             data.studentId is string && data.studentId.size() >= 1 && data.studentId.size() <= 128 &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 160 &&
+             (!('previousStatus' in data) || (data.previousStatus is string && data.previousStatus.size() <= 20)) &&
+             data.newStatus is string && data.newStatus.size() >= 1 && data.newStatus.size() <= 20 &&
+             (!('changedByEmail' in data) || (data.changedByEmail is string && data.changedByEmail.size() <= 150)) &&
+             data.clientUpdatedAt is int && data.clientUpdatedAt >= 0 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidDepartmentReport(data, uid) {
+      return data.teacherId is string && data.teacherId == uid &&
+             data.teacherName is string && data.teacherName.size() >= 1 && data.teacherName.size() <= 120 &&
+             data.departmentName is string && data.departmentName.size() >= 1 && data.departmentName.size() <= 150 &&
+             data.groupName is string && data.groupName.size() >= 1 && data.groupName.size() <= 150 &&
+             data.subjectName is string && data.subjectName.size() >= 1 && data.subjectName.size() <= 150 &&
+             data.stage is int && data.stage >= 1 && data.stage <= 6 &&
+             data.studyType is string && data.studyType in ['صباحي', 'مسائي'] &&
+             data.academicYear is string && data.academicYear.size() >= 4 && data.academicYear.size() <= 20 &&
+             data.activeStudentsCount is int && data.activeStudentsCount >= 0 && data.activeStudentsCount <= 10000 &&
+             data.countedLecturesCount is int && data.countedLecturesCount >= 0 && data.countedLecturesCount <= 1000 &&
+             (data.overallAttendancePercent is int || data.overallAttendancePercent is float) && data.overallAttendancePercent >= 0 && data.overallAttendancePercent <= 100 &&
+             (data.overallAbsencePercent is int || data.overallAbsencePercent is float) && data.overallAbsencePercent >= 0 && data.overallAbsencePercent <= 100 &&
+             (data.averageGrade is int || data.averageGrade is float) && data.averageGrade >= 0 && data.averageGrade <= 1000 &&
+             data.warnedStudentsCount is int && data.warnedStudentsCount >= 0 && data.warnedStudentsCount <= 10000 &&
+             data.reviewerEmails is list && data.reviewerEmails.size() <= 10 &&
+             (data.reviewerEmails.size() == 0 || (data.reviewerEmails[0] is string && data.reviewerEmails[0].size() <= 150)) &&
+             data.clientUpdatedAt is int && data.clientUpdatedAt >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      match /institutions/{institutionId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(institutionId);
+        allow create: if isOwner(userId) && isValidId(institutionId) &&
+                         incoming().keys().hasAll(['teacherId', 'universityName', 'collegeName', 'departmentName', 'clientUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['teacherId', 'universityName', 'collegeName', 'departmentName', 'logoBase64', 'clientUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         isValidInstitution(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(institutionId) &&
+                         isValidInstitution(incoming(), userId) &&
+                         incoming().teacherId == existing().teacherId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['universityName', 'collegeName', 'departmentName', 'logoBase64', 'clientUpdatedAt', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(institutionId);
+      }
+
+      match /classGroups/{groupId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(groupId);
+        allow create: if isOwner(userId) && isValidId(groupId) &&
+                         incoming().keys().hasAll(['teacherId', 'institutionId', 'universityName', 'collegeName', 'departmentName', 'groupName', 'studyType', 'stage', 'subjectName', 'teacherName', 'academicYear', 'semester', 'maxGrade', 'plannedLectures', 'excusedPolicy', 'roundingMode', 'warningThreshold', 'pinned', 'archived', 'clientUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['teacherId', 'institutionId', 'universityName', 'collegeName', 'departmentName', 'groupName', 'studyType', 'stage', 'section', 'subjectName', 'teacherName', 'academicYear', 'semester', 'maxGrade', 'plannedLectures', 'excusedPolicy', 'roundingMode', 'warningThreshold', 'pinned', 'archived', 'clientUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         isValidClassGroup(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(groupId) &&
+                         isValidClassGroup(incoming(), userId) &&
+                         incoming().teacherId == existing().teacherId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['institutionId', 'universityName', 'collegeName', 'departmentName', 'groupName', 'studyType', 'stage', 'section', 'subjectName', 'teacherName', 'academicYear', 'semester', 'maxGrade', 'plannedLectures', 'excusedPolicy', 'roundingMode', 'warningThreshold', 'pinned', 'archived', 'clientUpdatedAt', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(groupId);
+      }
+
+      match /students/{studentId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(studentId);
+        allow create: if isOwner(userId) && isValidId(studentId) &&
+                         incoming().keys().hasAll(['teacherId', 'classId', 'sequenceNumber', 'fullName', 'active', 'clientUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['teacherId', 'classId', 'sequenceNumber', 'fullName', 'studentNumber', 'active', 'clientUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         isValidStudent(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(studentId) &&
+                         isValidStudent(incoming(), userId) &&
+                         incoming().teacherId == existing().teacherId &&
+                         incoming().classId == existing().classId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['sequenceNumber', 'fullName', 'studentNumber', 'active', 'clientUpdatedAt', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(studentId);
+      }
+
+      match /lectures/{lectureId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(lectureId);
+        allow create: if isOwner(userId) && isValidId(lectureId) &&
+                         incoming().keys().hasAll(['teacherId', 'classId', 'lectureNumber', 'lectureTitle', 'lectureDate', 'counted', 'clientUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['teacherId', 'classId', 'lectureNumber', 'lectureTitle', 'lectureDate', 'notes', 'counted', 'clientUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         isValidLecture(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(lectureId) &&
+                         isValidLecture(incoming(), userId) &&
+                         incoming().teacherId == existing().teacherId &&
+                         incoming().classId == existing().classId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['lectureNumber', 'lectureTitle', 'lectureDate', 'notes', 'counted', 'clientUpdatedAt', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(lectureId);
+      }
+
+      match /attendance/{attendanceId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(attendanceId);
+        allow create: if isOwner(userId) && isValidId(attendanceId) &&
+                         incoming().keys().hasAll(['teacherId', 'classId', 'lectureId', 'studentId', 'status', 'clientUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['teacherId', 'classId', 'lectureId', 'studentId', 'status', 'note', 'clientUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         isValidAttendance(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(attendanceId) &&
+                         isValidAttendance(incoming(), userId) &&
+                         incoming().teacherId == existing().teacherId &&
+                         incoming().classId == existing().classId &&
+                         incoming().lectureId == existing().lectureId &&
+                         incoming().studentId == existing().studentId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'note', 'clientUpdatedAt', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(attendanceId);
+      }
+
+      match /auditLogs/{logId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow create: if isOwner(userId) && isValidId(logId) &&
+                         incoming().keys().hasAll(['teacherId', 'classId', 'lectureId', 'studentId', 'studentName', 'newStatus', 'clientUpdatedAt', 'createdAt']) &&
+                         incoming().keys().hasOnly(['teacherId', 'classId', 'lectureId', 'studentId', 'studentName', 'previousStatus', 'newStatus', 'changedByEmail', 'clientUpdatedAt', 'createdAt']) &&
+                         isValidAuditLog(incoming(), userId);
+        allow update, delete: if false;
+      }
+    }
+
+    match /departmentReports/{reportId} {
+      allow list: if isSignedIn() && (
+        existing().teacherId == request.auth.uid ||
+        (request.auth.token.email_verified == true &&
+         request.auth.token.email is string &&
+         request.auth.token.email.lower() in existing().reviewerEmails)
+      );
+      allow get: if isSignedIn() && isValidId(reportId) && (
+        existing().teacherId == request.auth.uid ||
+        (request.auth.token.email_verified == true &&
+         request.auth.token.email is string &&
+         request.auth.token.email.lower() in existing().reviewerEmails)
+      );
+      allow create: if isSignedIn() && isValidId(reportId) &&
+                       incoming().keys().hasAll(['teacherId', 'teacherName', 'departmentName', 'groupName', 'subjectName', 'stage', 'studyType', 'academicYear', 'activeStudentsCount', 'countedLecturesCount', 'overallAttendancePercent', 'overallAbsencePercent', 'averageGrade', 'warnedStudentsCount', 'reviewerEmails', 'clientUpdatedAt', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['teacherId', 'teacherName', 'departmentName', 'groupName', 'subjectName', 'stage', 'studyType', 'academicYear', 'activeStudentsCount', 'countedLecturesCount', 'overallAttendancePercent', 'overallAbsencePercent', 'averageGrade', 'warnedStudentsCount', 'reviewerEmails', 'clientUpdatedAt', 'createdAt', 'updatedAt']) &&
+                       isValidDepartmentReport(incoming(), request.auth.uid);
+      allow update: if isSignedIn() && isValidId(reportId) &&
+                       existing().teacherId == request.auth.uid &&
+                       incoming().teacherId == existing().teacherId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidDepartmentReport(incoming(), request.auth.uid) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['teacherName', 'departmentName', 'groupName', 'subjectName', 'stage', 'studyType', 'academicYear', 'activeStudentsCount', 'countedLecturesCount', 'overallAttendancePercent', 'overallAbsencePercent', 'averageGrade', 'warnedStudentsCount', 'reviewerEmails', 'clientUpdatedAt', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(reportId) && existing().teacherId == request.auth.uid;
+    }
+  }
+}

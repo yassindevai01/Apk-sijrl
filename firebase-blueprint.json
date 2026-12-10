@@ -1,0 +1,187 @@
+{
+  "entities": {
+    "Institution": {
+      "title": "Institution",
+      "description": "University, college, and department metadata",
+      "type": "object",
+      "properties": {
+        "teacherId": { "type": "string" },
+        "universityName": { "type": "string" },
+        "collegeName": { "type": "string" },
+        "departmentName": { "type": "string" },
+        "logoBase64": { "type": "string" },
+        "clientUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["teacherId", "universityName", "collegeName", "departmentName", "clientUpdatedAt", "createdAt", "updatedAt"]
+    },
+    "ClassGroup": {
+      "title": "ClassGroup",
+      "description": "Independent academic class group / section",
+      "type": "object",
+      "properties": {
+        "teacherId": { "type": "string" },
+        "institutionId": { "type": "string" },
+        "universityName": { "type": "string" },
+        "collegeName": { "type": "string" },
+        "departmentName": { "type": "string" },
+        "groupName": { "type": "string" },
+        "studyType": { "type": "string", "enum": ["صباحي", "مسائي"] },
+        "stage": { "type": "integer" },
+        "section": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "academicYear": { "type": "string" },
+        "semester": { "type": "string", "enum": ["الأول", "الثاني", "سنوي"] },
+        "maxGrade": { "type": "number" },
+        "plannedLectures": { "type": "integer" },
+        "excusedPolicy": { "type": "string", "enum": ["exclude", "present", "absent"] },
+        "roundingMode": { "type": "string", "enum": ["two_decimals", "half_point", "integer"] },
+        "warningThreshold": { "type": "number" },
+        "pinned": { "type": "boolean" },
+        "archived": { "type": "boolean" },
+        "clientUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "teacherId", "institutionId", "universityName", "collegeName", "departmentName",
+        "groupName", "studyType", "stage", "subjectName", "teacherName", "academicYear",
+        "semester", "maxGrade", "plannedLectures", "excusedPolicy", "roundingMode",
+        "warningThreshold", "pinned", "archived", "clientUpdatedAt", "createdAt", "updatedAt"
+      ]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Student enrolled in a specific class group",
+      "type": "object",
+      "properties": {
+        "teacherId": { "type": "string" },
+        "classId": { "type": "string" },
+        "sequenceNumber": { "type": "integer" },
+        "fullName": { "type": "string" },
+        "studentNumber": { "type": "string" },
+        "active": { "type": "boolean" },
+        "clientUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["teacherId", "classId", "sequenceNumber", "fullName", "active", "clientUpdatedAt", "createdAt", "updatedAt"]
+    },
+    "Lecture": {
+      "title": "Lecture",
+      "description": "Lecture session belonging to a class group",
+      "type": "object",
+      "properties": {
+        "teacherId": { "type": "string" },
+        "classId": { "type": "string" },
+        "lectureNumber": { "type": "integer" },
+        "lectureTitle": { "type": "string" },
+        "lectureDate": { "type": "string" },
+        "notes": { "type": "string" },
+        "counted": { "type": "boolean" },
+        "clientUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["teacherId", "classId", "lectureNumber", "lectureTitle", "lectureDate", "counted", "clientUpdatedAt", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Attendance status for a student in a lecture",
+      "type": "object",
+      "properties": {
+        "teacherId": { "type": "string" },
+        "classId": { "type": "string" },
+        "lectureId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "status": { "type": "string", "enum": ["P", "A", "E"] },
+        "note": { "type": "string" },
+        "clientUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["teacherId", "classId", "lectureId", "studentId", "status", "clientUpdatedAt", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable audit trail for attendance edits",
+      "type": "object",
+      "properties": {
+        "teacherId": { "type": "string" },
+        "classId": { "type": "string" },
+        "lectureId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "previousStatus": { "type": "string" },
+        "newStatus": { "type": "string" },
+        "changedByEmail": { "type": "string" },
+        "clientUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["teacherId", "classId", "lectureId", "studentId", "studentName", "newStatus", "clientUpdatedAt", "createdAt"]
+    },
+    "DepartmentReport": {
+      "title": "DepartmentReport",
+      "description": "Read-only statistical snapshot shared with department head",
+      "type": "object",
+      "properties": {
+        "teacherId": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "departmentName": { "type": "string" },
+        "groupName": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "stage": { "type": "integer" },
+        "studyType": { "type": "string" },
+        "academicYear": { "type": "string" },
+        "activeStudentsCount": { "type": "integer" },
+        "countedLecturesCount": { "type": "integer" },
+        "overallAttendancePercent": { "type": "number" },
+        "overallAbsencePercent": { "type": "number" },
+        "averageGrade": { "type": "number" },
+        "warnedStudentsCount": { "type": "integer" },
+        "reviewerEmails": { "type": "array" },
+        "clientUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "teacherId", "teacherName", "departmentName", "groupName", "subjectName",
+        "stage", "studyType", "academicYear", "activeStudentsCount", "countedLecturesCount",
+        "overallAttendancePercent", "overallAbsencePercent", "averageGrade", "warnedStudentsCount",
+        "reviewerEmails", "clientUpdatedAt", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/institutions/{institutionId}": {
+      "schema": { "$ref": "#/entities/Institution" },
+      "description": "Institutions managed by the authenticated teacher"
+    },
+    "/users/{userId}/classGroups/{groupId}": {
+      "schema": { "$ref": "#/entities/ClassGroup" },
+      "description": "Class groups owned by the authenticated teacher"
+    },
+    "/users/{userId}/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Students belonging to class groups owned by the teacher"
+    },
+    "/users/{userId}/lectures/{lectureId}": {
+      "schema": { "$ref": "#/entities/Lecture" },
+      "description": "Lectures belonging to class groups owned by the teacher"
+    },
+    "/users/{userId}/attendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Attendance marks owned by the teacher"
+    },
+    "/users/{userId}/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Audit log entries for attendance changes"
+    },
+    "/departmentReports/{reportId}": {
+      "schema": { "$ref": "#/entities/DepartmentReport" },
+      "description": "Read-only department statistical snapshots accessible to authorized department reviewers"
+    }
+  }
+}

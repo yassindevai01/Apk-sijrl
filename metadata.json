@@ -1,0 +1,6 @@
+{
+  "name": "سجل حضور",
+  "description": "تطبيق سجل حضور لإدارة حضور وغياب الطلبة بالكروبات، استيراد ملفات Excel متعددة الشيتات، تحليل سجلات الحضور بالذكاء الاصطناعي، وتصدير تقارير PDF وWord وExcel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
